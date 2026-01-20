@@ -1,0 +1,17 @@
+{
+  "name": "piddatabaseservicejob",
+  "version": "1.0.0",
+  "description": "Database Cron job",
+  "license": "ISC",
+  "author": "Aliaksei Kisialev",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "node-cron": "^4.2.1",
+    "pg": "^8.17.1",
+    "pg-promise": "^12.3.0"
+  }
+}
