@@ -1,19 +1,25 @@
 const cfg = require('./config');
-const Pool = require('pg');
 const pgp = require('pg-promise')();
+const crypto = require('crypto');
+
+const key = crypto
+    .createHash("sha512")
+    .update('HAS8SS9iLGcHNOtnitOmcr8VuWbPWeGt')
+    .digest("hex")
+    .substring(0, 32);
 
 function insertDataToDatabase(stopGroups) {
 
     const db = pgp({
-        user: cfg.pgUser,
-        password: cfg.pgPassword,
+        user: decrypt(cfg.pgUser),
+        password: decrypt(cfg.pgPassword),
         host: cfg.pgHost,
         port: cfg.pgPort,
         database: cfg.pgDatabase
     });
     deleteOldData(db).then(() => {
         stopGroups.forEach(sg => {
-            if (sg.stops.every(s => s.zone.includes('P') || s.zone.includes('0') || s.zone.includes('B'))) {
+            if (sg.stops.every(s => !s.zone.includes("10") && (s.zone.includes('P') || s.zone.includes('0') || s.zone.includes('B')))) {
                 insertUpdateStop(sg, db);
             }
         });
@@ -118,6 +124,20 @@ function deleteOldData(db) {
             reject();
         }
     });
+}
+
+function decrypt(data) {
+    const algorithm = "aes-256-cbc";
+    const inputIV = data.slice(0, 32)
+    const encrypted = data.slice(32)
+    const decipher = crypto.createDecipheriv(
+        algorithm,
+        Buffer.from(key),
+        Buffer.from(inputIV, "hex"),
+    );
+    let decrypted = decipher.update(encrypted, "hex", "utf-8")
+    decrypted += decipher.final("utf-8")
+    return decrypted
 }
 
 module.exports = {
